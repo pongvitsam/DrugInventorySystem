@@ -3359,7 +3359,7 @@ function splitTabletQty(tablets, packPrice, units) {
   units = units > 1 ? units : 1;
   tablets = round4qty(tablets);
   var packQty = units > 1 ? round4qty(tablets / units) : tablets;
-  var tabletPrice = units > 1 ? round4qty(Number(packPrice || 0) / units) : Number(packPrice || 0);
+  var tabletPrice = units > 1 ? Math.round(Number(packPrice || 0) / units * 1e8) / 1e8 : Number(packPrice || 0);
   return {
     tablets: tablets,
     packQty: packQty,

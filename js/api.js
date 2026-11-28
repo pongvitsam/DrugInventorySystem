@@ -681,7 +681,9 @@ function receiptLinePricing_(line, item, qty) {
   var amount = round2_(num_(line.amount != null && line.amount !== '' ? line.amount : 0));
   var price = num_(line.unitPrice != null && line.unitPrice !== '' ? line.unitPrice : item.unitPrice);
   if (qty > 0 && amount > 0) {
-    price = round2_(amount / qty);
+    // ยอดเงินตามใบโรงพยาบาลคือค่าจริง — เก็บราคาต่อหน่วยแบบไม่ปัด 2 ตำแหน่ง
+    // ไม่งั้นตอนเบิก qty × ราคาที่ปัดแล้ว จะเพี้ยนจากยอดใบรับ (เช่น 175.00 → 60 × 2.92 = 175.20)
+    price = Math.round(amount / qty * 1e8) / 1e8;
   } else if (qty > 0 && price > 0) {
     amount = round2_(qty * price);
   }
@@ -1202,7 +1204,8 @@ function splitTabletMove_(tablets, packPrice, units) {
   units = units > 1 ? units : 1;
   tablets = round4_(tablets);
   var packQty = units > 1 ? round4_(tablets / units) : tablets;
-  var tabletPrice = units > 1 ? round4_(num_(packPrice) / units) : num_(packPrice);
+  // ห้ามปัดราคาต่อเม็ดเหลือ 4 ตำแหน่ง — เม็ดจำนวนมาก × ราคาที่ถูกตัด ทำให้ยอดเงินเพี้ยนเป็นสตางค์สะสมในรายงาน
+  var tabletPrice = units > 1 ? Math.round(num_(packPrice) / units * 1e8) / 1e8 : num_(packPrice);
   return {
     tablets: tablets,
     packQty: packQty,
